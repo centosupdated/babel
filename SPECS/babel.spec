@@ -11,7 +11,7 @@
 
 Name:           babel
 Version:        2.5.1
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Tools for internationalizing Python applications
 
 License:        BSD
@@ -22,6 +22,13 @@ Patch0:         babel-2.3.4-remove-pytz-version.patch
 # Remove dependency on an exotic testing package python-freezegun which we
 # don't have capacity to ship in RHEL8
 Patch1:         Skip-tests-involving-freezegun-module-which-we-re-no.patch
+
+
+# Fix CVE-2021-20095: relative path traversal allows an attacker to load
+# arbitrary locale files on disk and execute arbitrary code
+# Resolved upstream: https://github.com/python-babel/babel/pull/782/
+# CVE bugzilla: https://bugzilla.redhat.com/show_bug.cgi?id=1955615
+Patch2:         CVE-2021-20095.patch
 
 BuildArch:      noarch
 
@@ -171,6 +178,10 @@ export TZ=America/New_York
 %endif  # python3
 
 %changelog
+* Wed May 12 2021 Charalampos Stratakis <cstratak@redhat.com> - 2.5.1-10
+- Fix CVE-2021-20095
+Resolves: rhbz#1955615
+
 * Thu Apr 25 2019 Tomas Orsava <torsava@redhat.com> - 2.5.1-9
 - Bumping due to problems with modular RPM upgrade path
 - Resolves: rhbz#1695587
