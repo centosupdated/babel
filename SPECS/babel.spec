@@ -10,12 +10,18 @@
 
 Name:           babel
 Version:        2.7.0
-Release:        10%{?dist}
+Release:        11%{?dist}
 Summary:        Tools for internationalizing Python applications
 
 License:        BSD
 URL:            http://babel.pocoo.org/
 Source0:        https://files.pythonhosted.org/packages/source/B/%{srcname}/%{srcname}-%{version}.tar.gz
+
+# Fix CVE-2021-20095: relative path traversal allows an attacker to load
+# arbitrary locale files on disk and execute arbitrary code
+# Resolved upstream: https://github.com/python-babel/babel/pull/782/
+# CVE bugzilla: https://bugzilla.redhat.com/show_bug.cgi?id=1955615
+Patch1:         CVE-2021-20095.patch
 
 BuildArch:      noarch
 # Exclude i686 arch. Due to a modularity issue it's being added to the
@@ -108,7 +114,7 @@ Documentation for Babel
 %endif
 
 %prep
-%autosetup -n %{srcname}-%{version}
+%autosetup -n %{srcname}-%{version} -p1
 
 %build
 %if %{with python2}
@@ -167,6 +173,10 @@ export TZ=America/New_York
 %endif
 
 %changelog
+* Wed May 12 2021 Charalampos Stratakis <cstratak@redhat.com> - 2.7.0-11
+- Fix CVE-2021-20095
+Resolves: rhbz#1955615
+
 * Fri Dec 13 2019 Tomas Orsava <torsava@redhat.com> - 2.7.0-10
 - Exclude unsupported i686 arch
 
