@@ -17,13 +17,19 @@
 
 Name:           babel
 Version:        2.5.1
-Release:        5%{?dist}
+Release:        7%{?dist}
 Summary:        Tools for internationalizing Python applications
 
 License:        BSD
 URL:            http://babel.pocoo.org/
 Source0:        https://files.pythonhosted.org/packages/source/B/%{srcname}/%{srcname}-%{version}.tar.gz
 Patch0:         babel-2.3.4-remove-pytz-version.patch
+
+# Fix CVE-2021-20095: relative path traversal allows an attacker to load
+# arbitrary locale files on disk and execute arbitrary code
+# Resolved upstream: https://github.com/python-babel/babel/pull/782/
+# CVE bugzilla: https://bugzilla.redhat.com/show_bug.cgi?id=1955615
+Patch1:         CVE-2021-20095.patch
 
 BuildArch:      noarch
 
@@ -111,7 +117,7 @@ Provides:       python3-babel-doc = %{version}-%{release}
 Documentation for Babel
 
 %prep
-%autosetup -n %{srcname}-%{version}
+%autosetup -n %{srcname}-%{version} -p1
 
 %build
 %if 0%{?rhel} && 0%{?rhel} <= 7
@@ -151,16 +157,15 @@ rm tests/messages/test_frontend.py
 
 export TZ=America/New_York
 %if 0%{?rhel} && 0%{?rhel} <= 7
-%{__python2} setup.py test
+%{__python2} -m pytest
 %endif
 %if !%{bootstrap}
-%{__python3} setup.py test
+%{__python3} -m pytest
 %endif
 
 %files
 %doc CHANGES AUTHORS
 %license LICENSE
-%{_bindir}/pybabel
 
 %if 0%{?rhel} && 0%{?rhel} <= 7
 %files -n python2-babel
@@ -169,6 +174,7 @@ export TZ=America/New_York
 %endif
 
 %files -n python3-babel
+%{_bindir}/pybabel
 %{python3_sitelib}/Babel-%{version}-py*.egg-info
 %{python3_sitelib}/babel
 
@@ -176,6 +182,15 @@ export TZ=America/New_York
 %doc built-docs/html/*
 
 %changelog
+* Thu Jul 15 2021 Tomas Orsava <torsava@redhat.com> - 2.5.1-7
+- Include the /usr/bin/pybabel binary that runs on Python 3.6 in the
+  python3-babel package
+Resolves: rhbz#1967173
+
+* Fri May 07 2021 Charalampos Stratakis <cstratak@redhat.com> - 2.5.1-6
+- Fix CVE-2021-20095
+Resolves: rhbz#1955615
+
 * Thu Mar 28 2019 Nils Philippsen <nils@redhat.com> - 2.5.1-5
 - make spec file work without %%rhel being defined
 
